@@ -7,6 +7,7 @@
   import PhotoUploader from './PhotoUploader.svelte';
   import ContactPicker from '../contacts/ContactPicker.svelte';
   import type { Contact } from '../lib/types';
+  import { zillowSearchUrl } from '../lookup/zillow';
 
   export let pin: Pin;
   export let onSave: (patch: Partial<Pin>) => void = () => {};
@@ -19,6 +20,8 @@
   let tagsCsv = pin.tags.join(', ');
 
   let photoFileId = pin.photoFileId;
+
+  $: zillowUrl = zillowSearchUrl(address);
 
   let people: Person[] = pin.people.map((p) => ({ ...p }));
 
@@ -73,6 +76,9 @@
 <PhotoUploader {photoFileId} onChange={(v) => photoFileId = v} />
 <label>Household name<input bind:value={householdName} /></label>
 <label>Address<input bind:value={address} /></label>
+{#if zillowUrl}
+  <a class="lookup" href={zillowUrl} target="_blank" rel="noopener">🔍 Lookup owner on Zillow</a>
+{/if}
 <label>People</label>
 <div class="people">
   {#each people as person, i (person.id)}
@@ -116,4 +122,5 @@
   .add { width: 100%; background: #2a3a4a; color: #eee; border: 0; padding: 10px; border-radius: 6px; cursor: pointer; margin-bottom: 10px; }
   .people-actions { display: flex; gap: 8px; margin-bottom: 10px; }
   .people-actions .add { flex: 1; }
+  .lookup { display: inline-block; margin: -4px 0 12px; padding: 6px 10px; background: #2a3a4a; color: #9bc; text-decoration: none; border-radius: 4px; font-size: 13px; }
 </style>
