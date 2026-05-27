@@ -1,16 +1,14 @@
 <script lang="ts">
-  import { newId } from '../lib/id';
-  import { rememberLocalPhoto, urlFor } from '../lib/photoLocal';
+  import { attachPhoto, urlFor } from '../lib/photoLocal';
   export let photoFileId: string | undefined;
   export let onChange: (next: string | undefined) => void = () => {};
 
   $: previewUrl = urlFor(photoFileId);
 
-  function onPick(e: Event) {
+  async function onPick(e: Event) {
     const f = (e.target as HTMLInputElement).files?.[0];
     if (!f) return;
-    const id = newId();
-    rememberLocalPhoto(f, id);
+    const id = await attachPhoto(f);
     onChange(id);
   }
 </script>

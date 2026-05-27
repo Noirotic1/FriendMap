@@ -1,9 +1,13 @@
 <script lang="ts">
   import type { Pin, EntryCode } from '../lib/types';
-  import { urlFor } from '../lib/photoLocal';
+  import { urlFor, hydratePhotoUrl } from '../lib/photoLocal';
+  import { onMount } from 'svelte';
   export let pin: Pin;
   export let onEdit: () => void = () => {};
+
+  let photoUrl: string | undefined;
   $: photoUrl = urlFor(pin.photoFileId);
+  onMount(() => { if (pin.photoFileId) void hydratePhotoUrl(pin.photoFileId).then(() => { photoUrl = urlFor(pin.photoFileId); }); });
   let revealed = new Set<string>();
   function toggle(c: EntryCode) {
     revealed.has(c.id) ? revealed.delete(c.id) : revealed.add(c.id);

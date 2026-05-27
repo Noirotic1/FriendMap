@@ -2,6 +2,7 @@ import { get, writable } from 'svelte/store';
 import { fileStore } from '../pins/store';
 import { findAppFile, downloadAppFile, uploadAppFile, fetchModifiedTime } from './api';
 import { authState } from './gis';
+import { listAppFiles, deleteFile } from './photos';
 
 export type SyncState =
   | { kind: 'idle' }
@@ -30,6 +31,16 @@ let cachedFileId: string | undefined;
 let lastSentUpdatedAt: string | undefined;
 let timer: ReturnType<typeof setTimeout> | undefined;
 
+export async function gcOrphanPhotos(): Promise<void> {
+  const local = get(fileStore);
+  const referenced = new Set(local.pins.map((p) => p.photoFileId).filter(Boolean) as string[]);
+  const files = await listAppFiles();
+  for (const f of files) {
+    if (f.name === 'friendmap.json') continue;
+    if (!referenced.has(f.id)) await deleteFile(f.id);
+  }
+}
+
 export async function hydrateFromDrive(): Promise<void> {
   if (!get(authState).token) return;
   syncState.set({ kind: 'syncing' });
@@ -43,6 +54,7 @@ export async function hydrateFromDrive(): Promise<void> {
       }
       lastSentUpdatedAt = remote.updatedAt;
     }
+    await gcOrphanPhotos();
     syncState.set({ kind: 'idle' });
   } catch (e) {
     syncState.set({ kind: 'error', message: String(e) });
