@@ -10,6 +10,8 @@
   import Nav from './ui/Nav.svelte';
   import ListView from './ui/ListView.svelte';
   import SettingsView from './ui/SettingsView.svelte';
+  import { authState } from './drive-sync/gis';
+  import { hydrateFromDrive } from './drive-sync/sync';
   let view: 'map' | 'list' | 'settings' = 'map';
   function openFromList(e: CustomEvent<Pin>) {
     selectedId = e.detail.id;
@@ -21,7 +23,15 @@
   let selectedId: string | undefined;
   $: selectedPin = selectedId ? getPin(selectedId) : undefined;
 
-  onMount(() => { pinsStore.hydrate(); });
+  onMount(async () => {
+    await pinsStore.hydrate();
+    const { token } = await import('./drive-sync/gis');
+    if (token()) await hydrateFromDrive();
+  });
+
+  authState.subscribe((s) => {
+    if (s.token) void hydrateFromDrive();
+  });
 
   function onPick(e: CustomEvent<{ lat: number; lng: number; label: string }>) {
     const { lat, lng, label } = e.detail;

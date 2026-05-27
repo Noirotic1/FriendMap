@@ -4,6 +4,7 @@
   import { mergeContacts } from '../contacts/store';
   import SignInButton from '../drive-sync/SignInButton.svelte';
   import { authState } from '../drive-sync/gis';
+  import { syncState, refreshFromRemote, forceOverwrite } from '../drive-sync/sync';
 
   let status = '';
 
@@ -24,6 +25,15 @@
     <h3>Sync</h3>
     <SignInButton />
     {#if $authState.token}<p class="status">Signed in. Token expires {new Date($authState.expiresAt ?? 0).toLocaleTimeString()}.</p>{/if}
+    <p class="status">
+      Sync: <strong>{$syncState.kind}</strong>
+      {#if $syncState.kind === 'error'}<span>: {$syncState.message}</span>{/if}
+    </p>
+    {#if $syncState.kind === 'conflict'}
+      <p>Your other device has newer data.</p>
+      <button on:click={refreshFromRemote}>Refresh (discard local)</button>
+      <button on:click={forceOverwrite}>Overwrite remote</button>
+    {/if}
   </section>
 
   <section>
