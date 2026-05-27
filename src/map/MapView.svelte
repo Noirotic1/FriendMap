@@ -91,7 +91,7 @@
 <div bind:this={container} class="map" />
 
 {#if map}
-  <PinMarkers {map} on:tap={(e) => console.log('tap', e.detail)} />
+  <PinMarkers {map} on:tap />
 {/if}
 
 {#if needsCompassPermission}
