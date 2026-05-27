@@ -2,6 +2,8 @@
   import { fileStore, allPins, allContacts } from '../pins/store';
   import { parseVcard } from '../contacts/vcard';
   import { mergeContacts } from '../contacts/store';
+  import SignInButton from '../drive-sync/SignInButton.svelte';
+  import { authState } from '../drive-sync/gis';
 
   let status = '';
 
@@ -20,7 +22,8 @@
 
   <section>
     <h3>Sync</h3>
-    <p class="muted">Sign-in and sync status will be added in a later task (Phase 7).</p>
+    <SignInButton />
+    {#if $authState.token}<p class="status">Signed in. Token expires {new Date($authState.expiresAt ?? 0).toLocaleTimeString()}.</p>{/if}
   </section>
 
   <section>
