@@ -4,6 +4,7 @@
   import PersonCard from './PersonCard.svelte';
   import CodeCard from './CodeCard.svelte';
   import type { EntryCode } from '../lib/types';
+  import PhotoUploader from './PhotoUploader.svelte';
 
   export let pin: Pin;
   export let onSave: (patch: Partial<Pin>) => void = () => {};
@@ -14,6 +15,8 @@
   let address = pin.address ?? '';
   let notes = pin.notes ?? '';
   let tagsCsv = pin.tags.join(', ');
+
+  let photoFileId = pin.photoFileId;
 
   let people: Person[] = pin.people.map((p) => ({ ...p }));
 
@@ -41,6 +44,7 @@
       tags: tagsCsv.split(',').map(s => s.trim()).filter(Boolean),
       people,
       codes,
+      photoFileId,
     });
   }
 </script>
@@ -50,6 +54,7 @@
   <p class="addr">{pin.lat.toFixed(5)}, {pin.lng.toFixed(5)}</p>
 </header>
 
+<PhotoUploader {photoFileId} onChange={(v) => photoFileId = v} />
 <label>Household name<input bind:value={householdName} /></label>
 <label>Address<input bind:value={address} /></label>
 <label>People</label>

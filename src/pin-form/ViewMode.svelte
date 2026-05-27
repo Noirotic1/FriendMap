@@ -1,7 +1,9 @@
 <script lang="ts">
   import type { Pin, EntryCode } from '../lib/types';
+  import { urlFor } from '../lib/photoLocal';
   export let pin: Pin;
   export let onEdit: () => void = () => {};
+  $: photoUrl = urlFor(pin.photoFileId);
   let revealed = new Set<string>();
   function toggle(c: EntryCode) {
     revealed.has(c.id) ? revealed.delete(c.id) : revealed.add(c.id);
@@ -10,6 +12,7 @@
 </script>
 
 <header>
+  {#if photoUrl}<img class="house" src={photoUrl} alt="house" />{/if}
   <div>
     <h2>{pin.householdName ?? 'Unnamed household'}</h2>
     <p class="addr">{pin.address ?? `${pin.lat.toFixed(5)}, ${pin.lng.toFixed(5)}`}</p>
@@ -73,4 +76,5 @@
   .reveal { background: #333; color: #aaa; padding: 2px 8px; font-size: 12px; }
   .tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 12px; }
   .tag { background: #2a4a2a; color: #9c9; padding: 3px 10px; border-radius: 12px; font-size: 12px; }
+  .house { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; margin-right: 10px; }
 </style>
