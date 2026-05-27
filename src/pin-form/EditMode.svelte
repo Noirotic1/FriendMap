@@ -2,6 +2,8 @@
   import type { Pin, Person } from '../lib/types';
   import { newId } from '../lib/id';
   import PersonCard from './PersonCard.svelte';
+  import CodeCard from './CodeCard.svelte';
+  import type { EntryCode } from '../lib/types';
 
   export let pin: Pin;
   export let onSave: (patch: Partial<Pin>) => void = () => {};
@@ -25,6 +27,12 @@
     people = people.filter((_, idx) => idx !== i);
   }
 
+  let codes: EntryCode[] = pin.codes.map((c) => ({ ...c }));
+
+  function addCode() { codes = [...codes, { id: newId(), type: 'Door', value: '' }]; }
+  function changeCode(i: number, next: EntryCode) { codes = codes.map((c, idx) => idx === i ? next : c); }
+  function removeCode(i: number) { codes = codes.filter((_, idx) => idx !== i); }
+
   function save() {
     onSave({
       householdName: householdName.trim() || undefined,
@@ -32,6 +40,7 @@
       notes: notes.trim() || undefined,
       tags: tagsCsv.split(',').map(s => s.trim()).filter(Boolean),
       people,
+      codes,
     });
   }
 </script>
@@ -52,7 +61,15 @@
   {/each}
   <button class="add" on:click={addPerson}>+ Add person</button>
 </div>
-<!-- Phase 3 cont.: Codes list goes here (Task 12) -->
+<label>Entry codes</label>
+<div class="codes">
+  {#each codes as code, i (code.id)}
+    <CodeCard {code}
+      onChange={(c) => changeCode(i, c)}
+      onRemove={() => removeCode(i)} />
+  {/each}
+  <button class="add" on:click={addCode}>+ Add code</button>
+</div>
 <label>Notes<textarea rows="3" bind:value={notes}></textarea></label>
 <label>Tags (comma-separated)<input bind:value={tagsCsv} /></label>
 
