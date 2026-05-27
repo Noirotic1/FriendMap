@@ -5,3 +5,6 @@ const app = new App({
 })
 
 export default app
+
+import { registerSW } from 'virtual:pwa-register';
+registerSW({ immediate: true });
