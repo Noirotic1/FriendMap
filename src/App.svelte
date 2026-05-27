@@ -10,7 +10,7 @@
   import Nav from './ui/Nav.svelte';
   import ListView from './ui/ListView.svelte';
   import SettingsView from './ui/SettingsView.svelte';
-  import { authState } from './drive-sync/gis';
+  import { authState, token } from './drive-sync/gis';
   import { hydrateFromDrive } from './drive-sync/sync';
   import IosInstallHint from './pwa/IosInstallHint.svelte';
   let view: 'map' | 'list' | 'settings' = 'map';
@@ -26,7 +26,6 @@
 
   onMount(async () => {
     await pinsStore.hydrate();
-    const { token } = await import('./drive-sync/gis');
     if (token()) await hydrateFromDrive();
   });
 

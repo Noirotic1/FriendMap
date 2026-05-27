@@ -12,7 +12,7 @@ export type SyncState =
 
 type Event = { type: 'request' } | { type: 'success' } | { type: 'conflict' } | { type: 'error'; message: string };
 
-export function syncReducer(s: SyncState, e: Event): SyncState {
+export function syncReducer(_s: SyncState, e: Event): SyncState {
   switch (e.type) {
     case 'request': return { kind: 'syncing' };
     case 'success': return { kind: 'idle' };

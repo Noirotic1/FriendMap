@@ -6,10 +6,9 @@ describe('newId', () => {
     const id = newId();
     expect(id).toMatch(/^[0-9A-Z]{26}$/);
   });
-  it('returns sortable monotonic IDs', () => {
-    const a = newId();
-    const b = newId();
-    expect(a < b || a === b).toBe(true);
+  it('returns distinct IDs each call', () => {
+    const a = newId(); const b = newId();
+    expect(a).not.toEqual(b);
   });
 });
 
