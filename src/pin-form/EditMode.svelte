@@ -1,5 +1,8 @@
 <script lang="ts">
-  import type { Pin } from '../lib/types';
+  import type { Pin, Person } from '../lib/types';
+  import { newId } from '../lib/id';
+  import PersonCard from './PersonCard.svelte';
+
   export let pin: Pin;
   export let onSave: (patch: Partial<Pin>) => void = () => {};
   export let onCancel: () => void = () => {};
@@ -10,12 +13,25 @@
   let notes = pin.notes ?? '';
   let tagsCsv = pin.tags.join(', ');
 
+  let people: Person[] = pin.people.map((p) => ({ ...p }));
+
+  function addPerson() {
+    people = [...people, { id: newId(), name: '', role: 'Other' }];
+  }
+  function changePerson(i: number, next: Person) {
+    people = people.map((p, idx) => (idx === i ? next : p));
+  }
+  function removePerson(i: number) {
+    people = people.filter((_, idx) => idx !== i);
+  }
+
   function save() {
     onSave({
       householdName: householdName.trim() || undefined,
       address: address.trim() || undefined,
       notes: notes.trim() || undefined,
       tags: tagsCsv.split(',').map(s => s.trim()).filter(Boolean),
+      people,
     });
   }
 </script>
@@ -27,7 +43,15 @@
 
 <label>Household name<input bind:value={householdName} /></label>
 <label>Address<input bind:value={address} /></label>
-<!-- Phase 3 cont.: People list goes here (Task 11) -->
+<label>People</label>
+<div class="people">
+  {#each people as person, i (person.id)}
+    <PersonCard {person}
+      onChange={(p) => changePerson(i, p)}
+      onRemove={() => removePerson(i)} />
+  {/each}
+  <button class="add" on:click={addPerson}>+ Add person</button>
+</div>
 <!-- Phase 3 cont.: Codes list goes here (Task 12) -->
 <label>Notes<textarea rows="3" bind:value={notes}></textarea></label>
 <label>Tags (comma-separated)<input bind:value={tagsCsv} /></label>
@@ -47,4 +71,5 @@
   button { background: #2a3a4a; color: #eee; border: 0; padding: 10px 14px; border-radius: 6px; cursor: pointer; }
   .primary { background: #2a4a2a; flex: 1; }
   .danger { background: #4a2a2a; margin-left: auto; }
+  .add { width: 100%; background: #2a3a4a; color: #eee; border: 0; padding: 10px; border-radius: 6px; cursor: pointer; margin-bottom: 10px; }
 </style>
