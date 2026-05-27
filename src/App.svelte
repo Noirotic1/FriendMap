@@ -4,7 +4,8 @@
   import SearchBar from './ui/SearchBar.svelte';
   import PinSheet from './pin-form/PinSheet.svelte';
   import ViewMode from './pin-form/ViewMode.svelte';
-  import { addPin, pinsStore, getPin } from './pins/store';
+  import EditMode from './pin-form/EditMode.svelte';
+  import { addPin, pinsStore, getPin, updatePin, deletePin } from './pins/store';
   import type { Pin } from './lib/types';
 
   let mapApi: { flyTo: (lat: number, lng: number, zoom?: number) => void } | undefined;
@@ -21,15 +22,26 @@
   }
 
   function onTap(e: CustomEvent<Pin>) { selectedId = e.detail.id; }
-  function onClose() { selectedId = undefined; }
+  let editing = false;
+  function startEdit() { editing = true; }
+  function close() { selectedId = undefined; editing = false; }
+  function save(patch: Partial<Pin>) {
+    if (selectedId) updatePin(selectedId, patch);
+    editing = false;
+  }
+  function del() { if (selectedId) deletePin(selectedId); close(); }
 </script>
 
 <MapView bind:api={mapApi} on:tap={onTap} />
 <SearchBar on:pick={onPick} />
 
-<PinSheet open={!!selectedPin} onClose={onClose}>
+<PinSheet open={!!selectedPin} onClose={close}>
   {#if selectedPin}
-    <ViewMode pin={selectedPin} onEdit={() => { /* Task 10 wires edit mode */ }} />
+    {#if editing}
+      <EditMode pin={selectedPin} onSave={save} onCancel={() => editing = false} onDelete={del} />
+    {:else}
+      <ViewMode pin={selectedPin} onEdit={startEdit} />
+    {/if}
   {/if}
 </PinSheet>
 
