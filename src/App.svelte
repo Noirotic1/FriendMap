@@ -12,6 +12,7 @@
   import SettingsView from './ui/SettingsView.svelte';
   import { authState } from './drive-sync/gis';
   import { hydrateFromDrive } from './drive-sync/sync';
+  import IosInstallHint from './pwa/IosInstallHint.svelte';
   let view: 'map' | 'list' | 'settings' = 'map';
   function openFromList(e: CustomEvent<Pin>) {
     selectedId = e.detail.id;
@@ -72,6 +73,8 @@
     {/if}
   {/if}
 </PinSheet>
+
+<IosInstallHint />
 
 <style>
   :global(html, body) { margin: 0; height: 100%; background: #000; }
