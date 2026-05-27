@@ -14,6 +14,10 @@
   let stopHeading: (() => void) | undefined;
   let needsCompassPermission = false;
 
+  export const api = {
+    flyTo: (lat: number, lng: number, zoom = 18) => { map?.flyTo([lat, lng], zoom); },
+  };
+
   function makeIcon(): L.DivIcon {
     return L.divIcon({
       className: 'user-loc',
