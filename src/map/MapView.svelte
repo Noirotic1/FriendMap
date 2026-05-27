@@ -5,7 +5,8 @@
   import { watchPosition, watchHeading, requestOrientationPermission, headingToCssRotation, type UserLocation } from './userLocation';
   import PinMarkers from './PinMarkers.svelte';
   import { detectLongPress } from './longPress';
-  import { addPin } from '../pins/store';
+  import { reverseGeocode } from './geocode';
+  import { addPin, updatePin } from '../pins/store';
 
   let container: HTMLDivElement;
   let map: L.Map | undefined;
@@ -34,10 +35,12 @@
       { attribution: 'Tiles &copy; Esri', maxZoom: 19 }
     ).addTo(map);
 
-    const lp = detectLongPress((screenPt) => {
+    const lp = detectLongPress(async (screenPt) => {
       if (!map) return;
       const ll = map.containerPointToLatLng([screenPt.x, screenPt.y]);
-      addPin({ lat: ll.lat, lng: ll.lng });
+      const pin = addPin({ lat: ll.lat, lng: ll.lng });
+      const address = await reverseGeocode(ll.lat, ll.lng);
+      if (address) updatePin(pin.id, { address });
     });
     const el = map.getContainer();
     const toLocal = (ev: PointerEvent) => {
