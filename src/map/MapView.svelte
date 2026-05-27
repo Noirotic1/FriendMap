@@ -3,6 +3,7 @@
   import L from 'leaflet';
   import '../lib/leaflet-css';
   import { watchPosition, watchHeading, requestOrientationPermission, headingToCssRotation, type UserLocation } from './userLocation';
+  import PinMarkers from './PinMarkers.svelte';
 
   let container: HTMLDivElement;
   let map: L.Map | undefined;
@@ -67,6 +68,10 @@
 </script>
 
 <div bind:this={container} class="map" />
+
+{#if map}
+  <PinMarkers {map} on:tap={(e) => console.log('tap', e.detail)} />
+{/if}
 
 {#if needsCompassPermission}
   <button class="compass-btn" on:click={enableCompass}>Enable compass</button>
