@@ -4,6 +4,8 @@
   import '../lib/leaflet-css';
   import { watchPosition, watchHeading, requestOrientationPermission, headingToCssRotation, type UserLocation } from './userLocation';
   import PinMarkers from './PinMarkers.svelte';
+  import { detectLongPress } from './longPress';
+  import { addPin } from '../pins/store';
 
   let container: HTMLDivElement;
   let map: L.Map | undefined;
@@ -27,6 +29,21 @@
       'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
       { attribution: 'Tiles &copy; Esri', maxZoom: 19 }
     ).addTo(map);
+
+    const lp = detectLongPress((screenPt) => {
+      if (!map) return;
+      const ll = map.containerPointToLatLng([screenPt.x, screenPt.y]);
+      addPin({ lat: ll.lat, lng: ll.lng });
+    });
+    const el = map.getContainer();
+    const toLocal = (ev: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      return { x: ev.clientX - r.left, y: ev.clientY - r.top };
+    };
+    el.addEventListener('pointerdown', (e) => lp.start(toLocal(e)));
+    el.addEventListener('pointermove', (e) => lp.move(toLocal(e)));
+    el.addEventListener('pointerup', () => lp.end());
+    el.addEventListener('pointercancel', () => lp.end());
 
     stopPos = watchPosition(
       (loc: UserLocation) => {
