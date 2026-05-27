@@ -7,6 +7,14 @@
   import EditMode from './pin-form/EditMode.svelte';
   import { addPin, pinsStore, getPin, updatePin, deletePin } from './pins/store';
   import type { Pin } from './lib/types';
+  import Nav from './ui/Nav.svelte';
+  import ListView from './ui/ListView.svelte';
+  let view: 'map' | 'list' | 'settings' = 'map';
+  function openFromList(e: CustomEvent<Pin>) {
+    selectedId = e.detail.id;
+    mapApi?.flyTo(e.detail.lat, e.detail.lng, 18);
+    view = 'map';
+  }
 
   let mapApi: { flyTo: (lat: number, lng: number, zoom?: number) => void } | undefined;
   let selectedId: string | undefined;
@@ -32,8 +40,14 @@
   function del() { if (selectedId) deletePin(selectedId); close(); }
 </script>
 
+<Nav active={view} onNav={(v) => view = v} />
 <MapView bind:api={mapApi} on:tap={onTap} />
-<SearchBar on:pick={onPick} />
+{#if view === 'map'}
+  <SearchBar on:pick={onPick} />
+{/if}
+{#if view === 'list'}
+  <ListView on:open={openFromList} />
+{/if}
 
 <PinSheet open={!!selectedPin} onClose={close}>
   {#if selectedPin}
