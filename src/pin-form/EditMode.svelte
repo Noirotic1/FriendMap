@@ -5,6 +5,8 @@
   import CodeCard from './CodeCard.svelte';
   import type { EntryCode } from '../lib/types';
   import PhotoUploader from './PhotoUploader.svelte';
+  import ContactPicker from '../contacts/ContactPicker.svelte';
+  import type { Contact } from '../lib/types';
 
   export let pin: Pin;
   export let onSave: (patch: Partial<Pin>) => void = () => {};
@@ -20,8 +22,22 @@
 
   let people: Person[] = pin.people.map((p) => ({ ...p }));
 
+  let pickerOpen = false;
+
   function addPerson() {
     people = [...people, { id: newId(), name: '', role: 'Other' }];
+  }
+
+  function adoptContact(c: Contact) {
+    people = [...people, {
+      id: newId(),
+      name: c.name,
+      role: 'Other',
+      phone: c.phone,
+      email: c.email,
+      contactId: c.id,
+    }];
+    pickerOpen = false;
   }
   function changePerson(i: number, next: Person) {
     people = people.map((p, idx) => (idx === i ? next : p));
@@ -64,7 +80,11 @@
       onChange={(p) => changePerson(i, p)}
       onRemove={() => removePerson(i)} />
   {/each}
-  <button class="add" on:click={addPerson}>+ Add person</button>
+  <div class="people-actions">
+    <button class="add" on:click={addPerson}>+ Add person</button>
+    <button class="add" on:click={() => pickerOpen = true}>+ Pick from contacts</button>
+  </div>
+  <ContactPicker open={pickerOpen} on:pick={(e) => adoptContact(e.detail)} on:close={() => pickerOpen = false} />
 </div>
 <label>Entry codes</label>
 <div class="codes">
@@ -94,4 +114,6 @@
   .primary { background: #2a4a2a; flex: 1; }
   .danger { background: #4a2a2a; margin-left: auto; }
   .add { width: 100%; background: #2a3a4a; color: #eee; border: 0; padding: 10px; border-radius: 6px; cursor: pointer; margin-bottom: 10px; }
+  .people-actions { display: flex; gap: 8px; margin-bottom: 10px; }
+  .people-actions .add { flex: 1; }
 </style>
