@@ -1,11 +1,9 @@
 <script lang="ts">
+  import MapView from './map/MapView.svelte';
 </script>
 
-<main>
-  <h1>FriendMap</h1>
-  <p>Scaffold OK.</p>
-</main>
+<MapView />
 
 <style>
-  main { padding: 1rem; font-family: system-ui, sans-serif; }
+  :global(html, body) { margin: 0; height: 100%; }
 </style>
