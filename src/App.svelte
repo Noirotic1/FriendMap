@@ -9,6 +9,7 @@
   import type { Pin } from './lib/types';
   import Nav from './ui/Nav.svelte';
   import ListView from './ui/ListView.svelte';
+  import SettingsView from './ui/SettingsView.svelte';
   let view: 'map' | 'list' | 'settings' = 'map';
   function openFromList(e: CustomEvent<Pin>) {
     selectedId = e.detail.id;
@@ -47,6 +48,9 @@
 {/if}
 {#if view === 'list'}
   <ListView on:open={openFromList} />
+{/if}
+{#if view === 'settings'}
+  <SettingsView />
 {/if}
 
 <PinSheet open={!!selectedPin} onClose={close}>
