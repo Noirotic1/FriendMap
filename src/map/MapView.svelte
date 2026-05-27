@@ -7,7 +7,6 @@
   let container: HTMLDivElement;
   let map: L.Map | undefined;
   let userMarker: L.Marker | undefined;
-  let arrowEl: HTMLDivElement | undefined;
   let stopPos: (() => void) | undefined;
   let stopHeading: (() => void) | undefined;
   let needsCompassPermission = false;
