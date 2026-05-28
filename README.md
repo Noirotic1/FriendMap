@@ -24,12 +24,24 @@ them directly — no Node required on the nginx box.
 
 ### One-time setup on the nginx server
 
+The site is fronted by Cloudflare, which terminates HTTPS at its edge with
+its own cert and proxies to nginx — so nginx itself listens on plain HTTP.
+
+Clone the repo somewhere outside the webroot and symlink `dist/` into place:
+
 ```bash
-cd /var/www
-git clone https://github.com/<you>/FriendMap.git friendmap
-# point nginx's `root` at /var/www/friendmap/dist (see nginx.conf.example)
-sudo nginx -s reload
+sudo mkdir -p /opt
+sudo git clone https://github.com/Noirotic1/FriendMap.git /opt/friendmap-src
+sudo ln -s /opt/friendmap-src/dist /var/www/friendmap
+sudo cp /opt/friendmap-src/nginx.conf.example /etc/nginx/sites-available/friendmap
+# edit server_name → your subdomain
+sudo ln -sf /etc/nginx/sites-available/friendmap /etc/nginx/sites-enabled/friendmap
+sudo nginx -t && sudo systemctl reload nginx
 ```
+
+For Cloudflare → origin encryption, generate a free Cloudflare Origin
+Certificate (dashboard → SSL/TLS → Origin Server) and uncomment the 443
+block in `nginx.conf.example`. Set Cloudflare SSL mode to "Full (Strict)".
 
 ### Updating after a code change
 
@@ -45,7 +57,7 @@ git push
 On the nginx server:
 
 ```bash
-cd /var/www/friendmap && git pull && sudo nginx -s reload
+cd /opt/friendmap-src && sudo git pull && sudo nginx -s reload
 ```
 
 The entire app code, CSS, and JS lives in `dist/index.html`. The service worker
@@ -53,7 +65,7 @@ The entire app code, CSS, and JS lives in `dist/index.html`. The service worker
 served as siblings.
 
 See `nginx.conf.example` for the recommended server block (set `root` to
-`/var/www/friendmap/dist`).
+`/var/www/friendmap`).
 
 ## Manual device-test checklist
 

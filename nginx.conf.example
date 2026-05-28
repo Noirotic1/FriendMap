@@ -1,11 +1,10 @@
+### Behind Cloudflare (Flexible SSL) — listen on plain HTTP
+### Cloudflare terminates HTTPS at the edge with its own cert and proxies to here.
 server {
-    listen 443 ssl http2;
+    listen 80;
     server_name friendmap.example.com;
 
-    ssl_certificate     /etc/letsencrypt/live/friendmap.example.com/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/friendmap.example.com/privkey.pem;
-
-    root /var/www/friendmap/dist;
+    root /var/www/friendmap;
     index index.html;
 
     location / {
@@ -21,7 +20,30 @@ server {
         add_header Cache-Control "no-cache";
     }
 
-    location = /service-worker.js {
+    location = /sw.js {
         add_header Cache-Control "no-cache";
     }
 }
+
+### Full (Strict) variant — uncomment and use Cloudflare Origin Certificate:
+###
+### Generate cert in Cloudflare dashboard:
+###   SSL/TLS → Origin Server → Create Certificate → save as:
+###   /etc/ssl/cloudflare/friendmap.pem (cert) + .key (private key)
+### Then in Cloudflare SSL/TLS → Overview, set mode to "Full (Strict)".
+###
+# server {
+#     listen 443 ssl http2;
+#     server_name friendmap.example.com;
+#     ssl_certificate     /etc/ssl/cloudflare/friendmap.pem;
+#     ssl_certificate_key /etc/ssl/cloudflare/friendmap.key;
+#     root /var/www/friendmap;
+#     index index.html;
+#     location / { try_files $uri $uri/ /index.html; }
+#     location ~* \.(js|css|png|svg|webmanifest|woff2)$ {
+#         expires 1y;
+#         add_header Cache-Control "public, immutable";
+#     }
+#     location = /index.html { add_header Cache-Control "no-cache"; }
+#     location = /sw.js       { add_header Cache-Control "no-cache"; }
+# }
