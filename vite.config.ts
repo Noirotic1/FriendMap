@@ -15,9 +15,9 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => url.hostname.endsWith('arcgisonline.com'),
+            urlPattern: ({ url }) => url.hostname.endsWith('mapbox.com'),
             handler: 'StaleWhileRevalidate',
-            options: { cacheName: 'esri-tiles', expiration: { maxEntries: 200, maxAgeSeconds: 7 * 24 * 3600 } },
+            options: { cacheName: 'mapbox-tiles', expiration: { maxEntries: 200, maxAgeSeconds: 7 * 24 * 3600 } },
           },
         ],
       },

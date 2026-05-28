@@ -31,9 +31,15 @@
   onMount(async () => {
     map = L.map(container, { zoomControl: false }).setView([33.0198, -96.6989], 17);
     L.control.zoom({ position: 'bottomleft' }).addTo(map);
+    const mbToken = import.meta.env.VITE_MAPBOX_TOKEN;
     L.tileLayer(
-      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-      { attribution: 'Tiles &copy; Esri', maxZoom: 19 }
+      `https://api.mapbox.com/styles/v1/mapbox/satellite-streets-v12/tiles/{z}/{x}/{y}?access_token=${mbToken}`,
+      {
+        attribution: '&copy; <a href="https://www.mapbox.com/about/maps/">Mapbox</a> &copy; OpenStreetMap',
+        tileSize: 512,
+        zoomOffset: -1,
+        maxZoom: 22,
+      }
     ).addTo(map);
 
     const lp = detectLongPress(async (screenPt) => {

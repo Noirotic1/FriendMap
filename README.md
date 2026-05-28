@@ -10,6 +10,9 @@ See [`docs/superpowers/specs/2026-05-27-friendmap-design.md`](docs/superpowers/s
 npm install
 cp .env.example .env.local      # then set VITE_GOOGLE_CLIENT_ID
 npm run dev                     # http://localhost:5173
+# .env.local must contain:
+#   VITE_GOOGLE_CLIENT_ID=... (for Drive sync)
+#   VITE_MAPBOX_TOKEN=pk.... (for satellite tiles + geocoding)
 npm test                        # vitest
 ```
 
