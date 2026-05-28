@@ -18,20 +18,42 @@ npm test                        # vitest
 
 ## Build & deploy to nginx
 
-The production build is a single self-contained HTML file plus the service worker:
+The production build is a single self-contained `index.html` plus a service worker
+and manifest. Built artifacts (`dist/`) are committed to git so the server can pull
+them directly — no Node required on the nginx box.
+
+### One-time setup on the nginx server
+
+```bash
+cd /var/www
+git clone https://github.com/<you>/FriendMap.git friendmap
+# point nginx's `root` at /var/www/friendmap/dist (see nginx.conf.example)
+sudo nginx -s reload
+```
+
+### Updating after a code change
+
+On your dev machine:
 
 ```bash
 npm run build
-scp dist/index.html user@server:/var/www/friendmap/index.html
-scp dist/sw.js user@server:/var/www/friendmap/sw.js
-scp dist/manifest.webmanifest user@server:/var/www/friendmap/manifest.webmanifest
-scp -r dist/icons user@server:/var/www/friendmap/
+git add dist/
+git commit -m "build: <message>"
+git push
 ```
 
-(The service worker and manifest can't be inlined into the HTML — they need
-their own URLs. But the entire app code, CSS, and JS lives in index.html.)
+On the nginx server:
 
-See `nginx.conf.example` for the recommended server block.
+```bash
+cd /var/www/friendmap && git pull && sudo nginx -s reload
+```
+
+The entire app code, CSS, and JS lives in `dist/index.html`. The service worker
+(`sw.js`) and manifest can't be inlined — they need their own URLs — so they're
+served as siblings.
+
+See `nginx.conf.example` for the recommended server block (set `root` to
+`/var/www/friendmap/dist`).
 
 ## Manual device-test checklist
 
