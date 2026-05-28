@@ -15,10 +15,18 @@ npm test                        # vitest
 
 ## Build & deploy to nginx
 
+The production build is a single self-contained HTML file plus the service worker:
+
 ```bash
 npm run build
-rsync -av --delete dist/ user@server:/var/www/friendmap/
+scp dist/index.html user@server:/var/www/friendmap/index.html
+scp dist/sw.js user@server:/var/www/friendmap/sw.js
+scp dist/manifest.webmanifest user@server:/var/www/friendmap/manifest.webmanifest
+scp -r dist/icons user@server:/var/www/friendmap/
 ```
+
+(The service worker and manifest can't be inlined into the HTML — they need
+their own URLs. But the entire app code, CSS, and JS lives in index.html.)
 
 See `nginx.conf.example` for the recommended server block.
 
