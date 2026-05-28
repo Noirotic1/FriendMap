@@ -57,7 +57,7 @@
   .view {
   position: fixed; inset: 0; background: #111; color: #eee;
   padding: 16px; padding-bottom: 80px;
-  overflow-y: auto; z-index: 100;
+  overflow-y: auto; z-index: 1100;
   animation: slidein 0.22s ease-out;
 }
 @keyframes slidein {
