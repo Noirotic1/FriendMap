@@ -7,7 +7,7 @@
   import EditMode from './pin-form/EditMode.svelte';
   import { addPin, pinsStore, getPin, updatePin, deletePin } from './pins/store';
   import type { Pin } from './lib/types';
-  import Nav from './ui/Nav.svelte';
+  import AppDrawer from './ui/AppDrawer.svelte';
   import ListView from './ui/ListView.svelte';
   import SettingsView from './ui/SettingsView.svelte';
   import { authState, token } from './drive-sync/gis';
@@ -51,7 +51,7 @@
   function del() { if (selectedId) deletePin(selectedId); close(); }
 </script>
 
-<Nav active={view} onNav={(v) => view = v} />
+<AppDrawer active={view} onNav={(v) => view = v} />
 <MapView bind:api={mapApi} on:tap={onTap} />
 {#if view === 'map'}
   <SearchBar on:pick={onPick} />

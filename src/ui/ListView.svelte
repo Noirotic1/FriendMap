@@ -32,7 +32,7 @@
 </div>
 
 <style>
-  .view { position: fixed; inset: 0; background: #111; color: #eee; padding: 16px; padding-top: 60px; overflow-y: auto; z-index: 100; }
+  .view { position: fixed; inset: 0; background: #111; color: #eee; padding: 16px; overflow-y: auto; z-index: 100; }
   input { width: 100%; padding: 10px 12px; box-sizing: border-box; background: #222; color: #eee; border: 1px solid #333; border-radius: 6px; font-size: 15px; }
   ul { list-style: none; padding: 0; margin: 16px 0 0; }
   li { padding: 12px; background: #1a1a1a; border-radius: 6px; margin-bottom: 8px; cursor: pointer; }

@@ -54,7 +54,7 @@
 </div>
 
 <style>
-  .view { position: fixed; inset: 0; background: #111; color: #eee; padding: 16px; padding-top: 60px; overflow-y: auto; z-index: 100; }
+  .view { position: fixed; inset: 0; background: #111; color: #eee; padding: 16px; overflow-y: auto; z-index: 100; }
   section { margin-bottom: 24px; }
   h2 { margin-top: 0; }
   h3 { margin: 0 0 8px; font-size: 14px; text-transform: uppercase; color: #aaa; letter-spacing: 0.05em; }
