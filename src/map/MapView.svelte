@@ -29,7 +29,8 @@
   }
 
   onMount(async () => {
-    map = L.map(container).setView([33.0198, -96.6989], 17);
+    map = L.map(container, { zoomControl: false }).setView([33.0198, -96.6989], 17);
+    L.control.zoom({ position: 'bottomleft' }).addTo(map);
     L.tileLayer(
       'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
       { attribution: 'Tiles &copy; Esri', maxZoom: 19 }
